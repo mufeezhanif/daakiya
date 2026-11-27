@@ -81,12 +81,12 @@
   <div class="logo">ڈ</div>
   <div>
     <h1>Daakiya<span>ڈاکیا</span></h1>
-    <p>WhatsApp order in, courier booking out. Runs on this laptop.</p>
+    <p>WhatsApp order in, courier booking out. Fine-tuned Qwen3-1.7B on CPU: no GPU, no cloud AI API.</p>
   </div>
   <div class="pills">
-    <span class="pill"><span class="dot" id="dot-ollama"></span>Ollama</span>
-    <span class="pill"><span class="dot" id="dot-daakiya"></span>daakiya model</span>
-    <span class="pill"><span class="dot ok"></span>No internet used</span>
+    <span class="pill"><span class="dot" id="dot-daakiya"></span>Daakiya model</span>
+    <span class="pill"><span class="dot" id="dot-base"></span>Base model</span>
+    <span class="pill"><span class="dot ok"></span><span id="hw">CPU only</span></span>
   </div>
 </header>
 
@@ -121,7 +121,7 @@
     <div class="table-wrap"><table class="list" id="list"></table></div>
   </section>
 </main>
-<footer>Fine-tuned Qwen3-1.7B (QLoRA) · GGUF Q4_K_M · about 1.1 GB · CPU only. Customer names, phones and addresses never leave this computer.</footer>
+<footer>Fine-tuned Qwen3-1.7B (QLoRA) · GGUF Q4_K_M · about 1.1 GB · CPU only. No cloud AI API: run it on a shop laptop and customer data stays there. · <a href="https://github.com/mufeezhanif/daakiya">Code and evaluation</a></footer>
 
 <script>
 const SAMPLES = [
@@ -161,11 +161,16 @@ document.querySelectorAll("#mode button").forEach(b => b.onclick = () => {
 });
 
 async function status() {
+  let done = false;
   try {
     const s = await (await fetch("/api/status")).json();
-    $("#dot-ollama").className = "dot " + (s.ollama ? "ok" : "bad");
-    $("#dot-daakiya").className = "dot " + (s.models && s.models.daakiya ? "ok" : "bad");
-  } catch (e) { $("#dot-ollama").className = "dot bad"; }
+    const m = s.models || {};
+    $("#dot-daakiya").className = "dot " + (m.daakiya ? "ok" : "bad");
+    $("#dot-base").className = "dot " + (m["qwen3:1.7b"] ? "ok" : "bad");
+    if (s.hardware) $("#hw").textContent = s.hardware;
+    done = m.daakiya && m["qwen3:1.7b"];
+  } catch (e) {}
+  if (!done) setTimeout(status, 5000);   // models load in the background after a cold start
 }
 
 function fmt(key, v) {

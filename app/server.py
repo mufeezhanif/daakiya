@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Daakiya demo app: a local web page for sellers, backed by a local Ollama server. No internet needed.
+"""Daakiya demo app: a small web page for sellers backed by a CPU model server. No GPU, no cloud API.
+
+Backends
+  llamacpp (default): two llama-server processes, fine-tuned on TUNED_URL and stock base on BASE_URL.
+                      Used by the Hugging Face Space (see space/start.py).
+  ollama:             a local Ollama server with models 'daakiya' and 'qwen3:1.7b'.
 
   python app/server.py            then open http://127.0.0.1:8765
-Models: 'daakiya' (fine-tuned GGUF) and 'qwen3:1.7b' (stock base) must be available in Ollama.
 """
 
 import json
+import os
 import sys
 import time
 import urllib.request
@@ -15,31 +20,60 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "eval"))
 import score  # noqa: E402
-from run_local import render  # noqa: E402
 
-OLLAMA = "http://127.0.0.1:11434"
-PORT = 8765
+SYSTEM_PROMPT = (ROOT / "system_prompt.txt").read_text(encoding="utf-8").strip()
+BACKEND = os.environ.get("DAAKIYA_BACKEND", "llamacpp")
+HOST, PORT = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", "8765"))
+LLAMA = {"daakiya": os.environ.get("TUNED_URL", "http://127.0.0.1:8081"),
+         "qwen3:1.7b": os.environ.get("BASE_URL", "http://127.0.0.1:8082")}
+OLLAMA = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
 MODELS = {"daakiya": "Daakiya (fine-tuned Qwen3-1.7B, Q4_K_M)", "qwen3:1.7b": "Base Qwen3-1.7B (Q4_K_M)"}
+HARDWARE = os.environ.get("HARDWARE_NOTE", "CPU only, no GPU")
+STOP = ["<|im_end|>", "<|endoftext|>"]
 
 
-def ollama(path, body=None, timeout=600):
-    req = urllib.request.Request(OLLAMA + path, data=json.dumps(body).encode() if body is not None else None,
+def render(message):
+    """Qwen3 chat template with thinking disabled: identical to training and evaluation."""
+    return (f"<|im_start|>system\n{SYSTEM_PROMPT}<|im_end|>\n<|im_start|>user\n{message}<|im_end|>\n"
+            "<|im_start|>assistant\n<think>\n\n</think>\n\n")
+
+
+def http(url, body=None, timeout=600):
+    req = urllib.request.Request(url, data=json.dumps(body).encode() if body is not None else None,
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())
 
 
-def parse(model, message):
+def generate(model, message):
     t0 = time.time()
-    res = ollama("/api/generate", {"model": model, "prompt": render(message), "raw": True, "stream": False,
-                                   "keep_alive": "60m",
-                                   "options": {"temperature": 0, "top_k": 1, "num_ctx": 2048, "num_predict": 400,
-                                               "stop": ["<|im_end|>", "<|endoftext|>"]}})
-    tokens = res.get("eval_count", 0)
-    return {"model": model, "label": MODELS.get(model, model), "raw": res.get("response", ""),
-            "parsed": score.parse(res.get("response", "")), "seconds": round(time.time() - t0, 2),
-            "output_tokens": tokens,
-            "tokens_per_s": round(tokens / max(res.get("eval_duration", 1) / 1e9, 1e-9), 1)}
+    if BACKEND == "llamacpp":
+        res = http(LLAMA[model] + "/completion", {"prompt": render(message), "n_predict": 400, "temperature": 0,
+                                                  "top_k": 1, "stop": STOP, "cache_prompt": True})
+        text, timings = res.get("content", ""), res.get("timings", {})
+        tokens, tps = timings.get("predicted_n", 0), timings.get("predicted_per_second", 0.0)
+    else:
+        res = http(OLLAMA + "/api/generate", {"model": model, "prompt": render(message), "raw": True, "stream": False,
+                                              "keep_alive": "60m", "options": {"temperature": 0, "top_k": 1,
+                                              "num_ctx": 2048, "num_predict": 400, "stop": STOP}})
+        text, tokens = res.get("response", ""), res.get("eval_count", 0)
+        tps = tokens / max(res.get("eval_duration", 1) / 1e9, 1e-9)
+    return {"model": model, "label": MODELS[model], "raw": text, "parsed": score.parse(text),
+            "seconds": round(time.time() - t0, 2), "output_tokens": tokens, "tokens_per_s": round(tps, 1)}
+
+
+def ready():
+    out = {}
+    for m in MODELS:
+        try:
+            if BACKEND == "llamacpp":
+                out[m] = http(LLAMA[m] + "/health", timeout=3).get("status") == "ok"
+            else:
+                names = {x["name"] for x in http(OLLAMA + "/api/tags", timeout=3).get("models", [])}
+                out[m] = m in names or f"{m}:latest" in names
+        except Exception:
+            out[m] = False
+    return out
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -55,16 +89,11 @@ class Handler(BaseHTTPRequestHandler):
         sys.stderr.write("%s\n" % (fmt % args))
 
     def do_GET(self):
-        if self.path in ("/", "/index.html"):
+        path = self.path.split("?")[0]
+        if path in ("/", "/index.html"):
             return self._send(200, (ROOT / "app" / "index.html").read_bytes(), "text/html")
-        if self.path == "/api/status":
-            try:
-                names = {m["name"] for m in ollama("/api/tags", timeout=5).get("models", [])}
-                names |= {n.split(":")[0] for n in names if n.endswith(":latest")}
-                return self._send(200, {"ollama": True, "models": {m: (m in names) for m in MODELS},
-                                        "labels": MODELS})
-            except Exception as exc:
-                return self._send(200, {"ollama": False, "error": str(exc), "models": {}, "labels": MODELS})
+        if path == "/api/status":
+            return self._send(200, {"backend": BACKEND, "models": ready(), "labels": MODELS, "hardware": HARDWARE})
         return self._send(404, {"error": "not found"})
 
     def do_POST(self):
@@ -77,11 +106,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {"error": "empty message"})
             if model not in MODELS:
                 return self._send(400, {"error": "unknown model"})
-            return self._send(200, parse(model, message[:4000]))
+            return self._send(200, generate(model, message[:4000]))
         except Exception as exc:
-            return self._send(500, {"error": str(exc)})
+            return self._send(503, {"error": f"model not ready yet or failed: {exc}"})
 
 
 if __name__ == "__main__":
-    print(f"Daakiya running at http://127.0.0.1:{PORT}  (Ctrl+C to stop)")
-    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    print(f"Daakiya ({BACKEND}) on http://{HOST}:{PORT}", flush=True)
+    ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
