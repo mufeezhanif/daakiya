@@ -4,3 +4,4 @@ __pycache__/
 *.safetensors
 results/local/*.tmp
 .venv*/
+submission_kit.md
