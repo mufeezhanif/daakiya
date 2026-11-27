@@ -1,0 +1,42 @@
+{
+  "seed": 20261128,
+  "generator": "data/generate.py",
+  "splits": {
+    "eval_ood": {
+      "rows": 80,
+      "sha256": "4c6040246df087ce49e602d2adf6226e2b8f69c8a062736d048437fe45790e9b"
+    },
+    "eval": {
+      "rows": 100,
+      "sha256": "ce1560397704c5cdd7aec312001d6b7967f33188dd17dc48647bafce5be651c9"
+    },
+    "valid": {
+      "rows": 60,
+      "sha256": "5ec4d294defe6f3e9461aebe57bc7489e543fb5dc7b52611d13bd868c585da8a"
+    },
+    "train": {
+      "rows": 720,
+      "sha256": "a423f36b94264a29ba7813e5fda2fb2c62d3ff1c06d15252eb579412a790e8fa"
+    }
+  },
+  "train_cities": [
+    "Lahore",
+    "Karachi",
+    "Islamabad",
+    "Rawalpindi",
+    "Faisalabad",
+    "Multan",
+    "Peshawar",
+    "Quetta",
+    "Gujranwala"
+  ],
+  "ood_only_cities": [
+    "Sialkot",
+    "Hyderabad",
+    "Abbottabad",
+    "Bahawalpur",
+    "Sargodha",
+    "Mardan",
+    "Rahim Yar Khan"
+  ]
+}
