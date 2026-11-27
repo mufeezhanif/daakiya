@@ -4,19 +4,19 @@
   "splits": {
     "eval_ood": {
       "rows": 80,
-      "sha256": "4c6040246df087ce49e602d2adf6226e2b8f69c8a062736d048437fe45790e9b"
+      "sha256": "69d0b9fc3c7fb3e7691aa11467d55a7fd3d6379ad41c19bf79ccc15abde92a77"
     },
     "eval": {
       "rows": 100,
-      "sha256": "ce1560397704c5cdd7aec312001d6b7967f33188dd17dc48647bafce5be651c9"
+      "sha256": "9a25b022e659bb00f13149a480287874bb60777ae2de55de10b0040c635ff4fe"
     },
     "valid": {
       "rows": 60,
-      "sha256": "5ec4d294defe6f3e9461aebe57bc7489e543fb5dc7b52611d13bd868c585da8a"
+      "sha256": "65a5aa1f38d2479bdcee7fc9c6faab982daf4cd2c76344cbcf862c84a77dff11"
     },
     "train": {
       "rows": 720,
-      "sha256": "a423f36b94264a29ba7813e5fda2fb2c62d3ff1c06d15252eb579412a790e8fa"
+      "sha256": "8bbfbb9aa7d02b7f47857b3b1c4d026094d2754077d0ea60dd0e1df6519d0a00"
     }
   },
   "train_cities": [

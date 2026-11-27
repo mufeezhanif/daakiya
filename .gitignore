@@ -2,6 +2,5 @@ __pycache__/
 *.pyc
 *.gguf
 *.safetensors
-models/
 results/local/*.tmp
 .venv*/

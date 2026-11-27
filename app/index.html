@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daakiya · offline courier booking</title>
+<style>
+  :root {
+    --bg: #f5f2ea; --card: #ffffff; --ink: #1d2520; --muted: #66706a; --line: #e4dfd3;
+    --green: #0b6e4f; --green-soft: #e3f3ec; --red: #b42318; --red-soft: #fdecea;
+    --amber: #a15c07; --amber-soft: #fff4e0; --chat: #e8f8dc; --chat-bg: #efeae2;
+    --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.05);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; align-items: center; gap: 14px; padding: 14px 24px; background: var(--green); color: #fff; flex-wrap: wrap; }
+  .logo { width: 44px; height: 44px; border-radius: 12px; background: #fff; color: var(--green); display: grid; place-items: center;
+          font: 700 26px/1 "Noto Nastaliq Urdu", "Segoe UI", serif; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: .2px; }
+  header h1 span { font-weight: 400; opacity: .85; margin-left: 6px; }
+  header p { margin: 0; opacity: .85; font-size: 13px; }
+  .pills { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 4px 10px; font-size: 12px; white-space: nowrap; }
+  .pill .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #9ca3af; }
+  .pill .dot.ok { background: #4ade80; } .pill .dot.bad { background: #f87171; }
+  main { max-width: 1280px; margin: 0 auto; padding: 20px 16px 40px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 16px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+  .chat { background: var(--chat-bg); border-radius: 12px; padding: 12px; }
+  textarea { width: 100%; min-height: 210px; resize: vertical; border: 0; border-radius: 10px 10px 2px 10px; padding: 12px; font: inherit;
+             background: var(--chat); color: var(--ink); box-shadow: 0 1px 1px rgba(0,0,0,.08); outline: none; }
+  textarea:focus { box-shadow: 0 0 0 2px var(--green); }
+  .samples { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+  .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 10px; font-size: 12.5px; cursor: pointer; color: var(--ink); }
+  .chip:hover { border-color: var(--green); color: var(--green); }
+  .controls { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; padding: 8px 12px; font: inherit; font-size: 13.5px; cursor: pointer; color: var(--muted); }
+  .seg button.on { background: var(--green-soft); color: var(--green); font-weight: 600; }
+  .primary { margin-left: auto; border: 0; background: var(--green); color: #fff; padding: 10px 18px; border-radius: 10px; font: 600 14.5px/1 inherit; cursor: pointer; }
+  .primary:disabled { opacity: .55; cursor: wait; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  #results { display: grid; gap: 14px; align-content: start; }
+  #results.two { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 700px) { #results.two { grid-template-columns: 1fr; } }
+  .empty { color: var(--muted); text-align: center; padding: 48px 16px; border: 1.5px dashed var(--line); border-radius: 14px; }
+  .slip-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .slip-head b { font-size: 15px; }
+  .slip-head small { color: var(--muted); white-space: nowrap; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; text-transform: uppercase; }
+  .tag.ready { background: var(--green-soft); color: var(--green); }
+  .tag.ask { background: var(--amber-soft); color: var(--amber); }
+  .tag.bad { background: var(--red-soft); color: var(--red); }
+  table.slip { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.slip td { padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: top; }
+  table.slip td:first-child { color: var(--muted); width: 104px; white-space: nowrap; }
+  .miss { color: var(--red); font-weight: 600; }
+  .null { color: #b6bcb8; }
+  .mono { font-family: ui-monospace, Consolas, monospace; }
+  .reply { margin-top: 12px; background: var(--chat-bg); border-radius: 10px; padding: 10px; }
+  .reply-msg { background: #fff; border-radius: 10px 10px 10px 2px; padding: 10px; white-space: pre-wrap; font-size: 14px; }
+  .row-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .ghost { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .ghost:hover { border-color: var(--green); color: var(--green); }
+  details { margin-top: 10px; } summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+  pre { background: #f7f7f5; border-radius: 8px; padding: 10px; overflow: auto; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+  .spinner { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+  .spinner::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--green); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #bookings { grid-column: 1 / -1; }
+  .table-wrap { overflow-x: auto; }
+  table.list { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.list th, table.list td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.list th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 0 16px 28px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">ڈ</div>
+  <div>
+    <h1>Daakiya<span>ڈاکیا</span></h1>
+    <p>WhatsApp order in, courier booking out. Runs on this laptop.</p>
+  </div>
+  <div class="pills">
+    <span class="pill"><span class="dot" id="dot-ollama"></span>Ollama</span>
+    <span class="pill"><span class="dot" id="dot-daakiya"></span>daakiya model</span>
+    <span class="pill"><span class="dot ok"></span>No internet used</span>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Customer message</h2>
+    <div class="chat">
+      <textarea id="msg" placeholder="Paste a WhatsApp / Instagram order here..."></textarea>
+    </div>
+    <div class="samples" id="samples"></div>
+    <div class="controls">
+      <div class="seg" id="mode">
+        <button data-mode="daakiya" class="on">Daakiya</button>
+        <button data-mode="qwen3:1.7b">Base Qwen3</button>
+        <button data-mode="compare">Compare</button>
+      </div>
+      <button class="primary" id="go">Create booking</button>
+    </div>
+    <div class="hint">Ctrl + Enter to run. Greedy decoding, same prompt for both models.</div>
+  </section>
+
+  <section id="results"><div class="empty">Paste an order or pick a sample, then press <b>Create booking</b>.</div></section>
+
+  <section class="card" id="bookings">
+    <div class="slip-head">
+      <h2 style="margin:0">Today's bookings</h2>
+      <div class="row-actions" style="margin:0">
+        <button class="ghost" id="csv">Download CSV for courier bulk upload</button>
+        <button class="ghost" id="clear">Clear</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table class="list" id="list"></table></div>
+  </section>
+</main>
+<footer>Fine-tuned Qwen3-1.7B (QLoRA) · GGUF Q4_K_M · about 1.1 GB · CPU only. Customer names, phones and addresses never leave this computer.</footer>
+
+<script>
+const SAMPLES = [
+  ["Roman Urdu + dhai hazar", "pindi, chaklala scheme 3, house 102 street 7, naam Fatima, number +923114455667, 1 school bag, dhai hazar"],
+  ["Ambiguous area", "bhai DHA phase 2 mein bhejna hai, house 40 lane 3, number 03458876543, naam Hamza. 2 perfume 100ml, total 5000"],
+  ["Advance paid", "1000 advance JazzCash kar diye hain, total 4200 tha, baqi rider ko dunga. Name: Zubair Khan, Hayatabad Phase 3 sector K-1 street 4 house 18 Peshawar, cell 0333 9012345, 1 power bank"],
+  ["Wrong number fixed", "Name Danish Rana, number 0300 1112223. House 88 Street 6 Wapda Town Multan. 1 leather wallet total 1500. sorry ghalat number likha, sahi 0300 1112233 hai"],
+  ["Prepaid", "Meezan mein 5,400 transfer kar diye. Parcel: 2 desi ghee 1kg. Deliver to: House 9, Street 15, Gulgasht Colony, Multan. Receiver: Tariq Mahmood, 03017766554"],
+  ["Run-on, no city", "F-10/3 house 12 street 41 bhej dein, Maryam, 03215566778, 2 jersey hijab, 1100 total"],
+  ["Landline only", "Order: 2 baby romper set\nTotal: 2,600\nName: Komal Shah\nAddress: House 31, Street 10, Township Sector A1, Lahore\nPhone: 042-35761234"],
+];
+const FIELDS = [["customer_name","Receiver"],["phone","Phone"],["city","City"],["area","Area"],["address","Address"],
+                ["landmark","Landmark"],["items","Items"],["cod_amount","COD"],["payment","Payment"]];
+const ASK = {
+  customer_name: "Parcel kis naam pe bhejna hai?",
+  phone: "Apna sahi mobile number bhej dein (03XXXXXXXXX).",
+  city: "Kis city mein deliver karna hai?",
+  address: "Ghar / flat number aur gali number bata dein.",
+  items: "Kaun sa item aur kitni quantity chahiye?",
+  cod_amount: "Total amount confirm kar dein.",
+};
+let mode = "daakiya", bookings = [];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rs = n => "Rs " + Number(n).toLocaleString("en-PK");
+
+try { bookings = JSON.parse(localStorage.getItem("daakiya-bookings") || "[]"); } catch (e) { bookings = []; }
+const save = () => { try { localStorage.setItem("daakiya-bookings", JSON.stringify(bookings)); } catch (e) {} };
+
+SAMPLES.forEach(([label, text]) => {
+  const b = document.createElement("button"); b.className = "chip"; b.textContent = label;
+  b.onclick = () => { $("#msg").value = text; $("#msg").focus(); };
+  $("#samples").appendChild(b);
+});
+document.querySelectorAll("#mode button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#mode button").forEach(x => x.classList.remove("on")); b.classList.add("on"); mode = b.dataset.mode;
+});
+
+async function status() {
+  try {
+    const s = await (await fetch("/api/status")).json();
+    $("#dot-ollama").className = "dot " + (s.ollama ? "ok" : "bad");
+    $("#dot-daakiya").className = "dot " + (s.models && s.models.daakiya ? "ok" : "bad");
+  } catch (e) { $("#dot-ollama").className = "dot bad"; }
+}
+
+function fmt(key, v) {
+  if (v === null || v === undefined || (Array.isArray(v) && !v.length)) return null;
+  if (key === "items") return v.map(i => `${esc(i.qty)} × ${esc(i.name)}`).join("<br>");
+  if (key === "cod_amount") return typeof v === "number" ? (v === 0 ? "Rs 0 (paid in advance)" : rs(v)) : esc(v);
+  if (key === "phone") return `<span class="mono">${esc(v)}</span>`;
+  if (key === "payment") return v === "prepaid" ? "Prepaid" : "Cash on delivery";
+  return esc(v);
+}
+
+function replyText(p) {
+  const name = p.customer_name ? " " + p.customer_name : "";
+  const miss = (p.missing || []).filter(m => ASK[m]);
+  if (p.city === null && p.area) ASK.city = `${p.area} kis city mein hai?`;
+  if (miss.length) {
+    const qs = miss.map((m, i) => `${i + 1}. ${ASK[m]}`).join("\n");
+    ASK.city = "Kis city mein deliver karna hai?";
+    return `Assalam o alaikum${name}! Aap ka order note kar liya hai. Booking se pehle ye bata dein:\n${qs}\nShukriya!`;
+  }
+  const items = (p.items || []).map(i => `${i.qty} x ${i.name}`).join(", ");
+  const pay = p.payment === "prepaid" ? "Payment mil gayi hai." : `COD ${rs(p.cod_amount)}.`;
+  const where = [p.address, p.area, p.city].filter(Boolean).join(", ");
+  return `Assalam o alaikum${name}! Aap ka order confirm hai: ${items}. ${pay}\nAddress: ${where}${p.landmark ? " (" + p.landmark + ")" : ""}\nSab sahi hai to "OK" reply kar dein. Shukriya!`;
+}
+
+function slip(r, showActions) {
+  const el = document.createElement("div"); el.className = "card";
+  const p = r.parsed;
+  const meta = `<small>${r.seconds}s · ${r.tokens_per_s} tok/s</small>`;
+  if (!p) {
+    el.innerHTML = `<div class="slip-head"><b>${esc(r.label)}</b>${meta}</div>
+      <span class="tag bad">Could not read output as JSON</span><pre>${esc(r.raw)}</pre>`;
+    return el;
+  }
+  const miss = new Set(p.missing || []);
+  const tag = miss.size ? `<span class="tag ask">Ask customer: ${[...miss].map(esc).join(", ")}</span>`
+                        : `<span class="tag ready">Ready to book</span>`;
+  const rows = FIELDS.map(([k, label]) => {
+    const v = fmt(k, p[k]);
+    const cell = v === null ? (miss.has(k) ? `<span class="miss">missing — ask</span>` : `<span class="null">—</span>`) : v;
+    return `<tr><td>${label}</td><td>${cell}</td></tr>`;
+  }).join("");
+  el.innerHTML = `<div class="slip-head"><b>${esc(r.label)}</b>${meta}</div>${tag}
+    <table class="slip" style="margin-top:8px">${rows}</table>
+    ${showActions ? `<div class="reply"><h2 style="margin:0 0 6px">Reply to customer</h2><div class="reply-msg">${esc(replyText(p))}</div>
+      <div class="row-actions"><button class="ghost" data-act="copy">Copy reply</button>
+      <button class="ghost" data-act="add">Add to bookings</button></div></div>` : ""}
+    <details><summary>Model output (JSON)</summary><pre>${esc(r.raw)}</pre></details>`;
+  if (showActions) {
+    el.querySelector('[data-act="copy"]').onclick = e => {
+      navigator.clipboard.writeText(replyText(p)).then(() => e.target.textContent = "Copied ✓").catch(() => {});
+    };
+    el.querySelector('[data-act="add"]').onclick = e => { bookings.push(p); save(); drawList(); e.target.textContent = "Added ✓"; e.target.disabled = true; };
+  }
+  return el;
+}
+
+async function call(model, message) {
+  const res = await fetch("/api/parse", {method: "POST", headers: {"Content-Type": "application/json"},
+                                         body: JSON.stringify({model, message})});
+  const j = await res.json();
+  if (!res.ok) throw new Error(j.error || res.statusText);
+  return j;
+}
+
+async function run() {
+  const message = $("#msg").value.trim();
+  if (!message) return $("#msg").focus();
+  const models = mode === "compare" ? ["qwen3:1.7b", "daakiya"] : [mode];
+  const box = $("#results"); box.innerHTML = ""; box.className = models.length > 1 ? "two" : "";
+  const holders = models.map(m => {
+    const h = document.createElement("div"); h.className = "card";
+    h.innerHTML = `<div class="spinner">${m === "daakiya" ? "Daakiya" : "Base Qwen3-1.7B"} is reading the order on CPU…</div>`;
+    box.appendChild(h); return h;
+  });
+  $("#go").disabled = true;
+  for (let i = 0; i < models.length; i++) {           // one at a time: both share the same CPU
+    try { holders[i].replaceWith(slip(await call(models[i], message), models[i] === "daakiya")); }
+    catch (e) { holders[i].innerHTML = `<span class="tag bad">Error</span><pre>${esc(e.message)}</pre>`; }
+  }
+  $("#go").disabled = false;
+}
+
+function drawList() {
+  const cols = ["Receiver", "Phone", "City", "Address", "Items", "COD", "Status"];
+  if (!bookings.length) { $("#list").innerHTML = `<tr><td class="null">No bookings yet.</td></tr>`; return; }
+  $("#list").innerHTML = `<tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr>` + bookings.map(p => `<tr>
+    <td>${esc(p.customer_name || "—")}</td><td class="mono">${esc(p.phone || "—")}</td><td>${esc(p.city || "—")}</td>
+    <td>${esc([p.address, p.area].filter(Boolean).join(", ") || "—")}</td>
+    <td>${esc((p.items || []).map(i => i.qty + " x " + i.name).join(", ") || "—")}</td>
+    <td>${p.payment === "prepaid" ? "Prepaid" : (p.cod_amount == null ? "—" : rs(p.cod_amount))}</td>
+    <td>${(p.missing || []).length ? '<span class="tag ask">ask</span>' : '<span class="tag ready">ready</span>'}</td></tr>`).join("");
+}
+
+$("#csv").onclick = () => {
+  const head = ["ConsigneeName", "ConsigneePhone", "DestinationCity", "Address", "Area", "Landmark", "Items", "Pieces", "CODAmount", "PaymentMode"];
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = bookings.map(p => [p.customer_name, p.phone, p.city, p.address, p.area, p.landmark,
+    (p.items || []).map(i => `${i.qty} x ${i.name}`).join("; "), (p.items || []).reduce((a, i) => a + (i.qty || 0), 0),
+    p.payment === "prepaid" ? 0 : p.cod_amount, p.payment === "prepaid" ? "PREPAID" : "COD"].map(q).join(","));
+  const blob = new Blob([[head.join(","), ...lines].join("\r\n")], {type: "text/csv"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "daakiya-bookings.csv"; a.click();
+};
+$("#clear").onclick = () => { bookings = []; save(); drawList(); };
+$("#go").onclick = run;
+$("#msg").addEventListener("keydown", e => { if (e.key === "Enter" && e.ctrlKey) run(); });
+status(); drawList();
+</script>
+</body>
+</html>

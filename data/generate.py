@@ -617,11 +617,13 @@ def main():
             seen.add(text)
             rows.append(to_row(text, label))
         path = a.out / f"{split}.jsonl"
-        path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        with path.open("w", encoding="utf-8", newline="\n") as f:
+            f.write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
         manifest["splits"][split] = {"rows": n, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
         print(split, n)
     manifest["train_cities"], manifest["ood_only_cities"] = TRAIN_CITIES, OOD_CITIES
-    (a.out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    with (a.out / "manifest.json").open("w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(manifest, indent=2) + "\n")
 
 
 if __name__ == "__main__":

@@ -118,7 +118,7 @@ CASES = [
 
 def main():
     out = ROOT / "data" / "eval_handwritten.jsonl"
-    with out.open("w", encoding="utf-8") as f:
+    with out.open("w", encoding="utf-8", newline="\n") as f:
         for text, label in CASES:
             row = {"messages": [{"role": "system", "content": SYSTEM_PROMPT},
                                 {"role": "user", "content": text},
