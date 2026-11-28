@@ -80,6 +80,21 @@ Training: 720 examples, 15.3 minutes on a free Colab Tesla T4, peak 4.81 GB GPU 
 
 **Booking-ready** means every field a courier needs is exactly right: receiver, phone, city, address, items, COD amount, payment type and the missing-fields list. One wrong digit or one wrong rupee counts as a failure.
 
+### v2: more cities (decision rule fixed before the run finished)
+
+v1 was wrong about the city in 30 of its 52 failed unseen-city orders. It had seen only nine cities, so it snapped new ones to a known city (Mardan became Multan) or read a multi-word city as a person ("Rahim Yar Khan" as the receiver). v2 retrains on [`data/train_v2.jsonl`](data/train_v2.jsonl), built by [`generate_v2.py`](data/generate_v2.py):
+- v1's 720 orders, unchanged.
+- 560 new orders from 85 other Pakistani cities and towns, multi-word names included (Dera Ghazi Khan, Toba Tek Singh, Mandi Bahauddin).
+- 220 new orders from the v1 cities, with more delivery-charge and advance arithmetic.
+
+v2 was designed after reading v1's unseen-city errors. The seven test cities, their areas and the test-only phrasings are still excluded from training. Every validation and test file is byte-identical to v1 (SHA-256 in [`data/manifest_v2.json`](data/manifest_v2.json)).
+
+**Rule, committed before v2's results existed:** v2 replaces v1 only if both of these hold:
+- Unseen-city booking-ready improves by at least 5 points.
+- Neither the in-distribution set nor the hand-written set loses more than one order.
+
+Otherwise v1 stays, and v2 is reported here as a negative result.
+
 ## How it was built
 
 **Task and schema.** One system prompt ([system_prompt.txt](system_prompt.txt)) defines ten fields and the rules. Both the base and fine-tuned models get exactly this prompt in every comparison, so the base model gets a fair chance.
