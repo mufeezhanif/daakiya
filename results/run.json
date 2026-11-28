@@ -1,0 +1,177 @@
+{
+  "base_model": "Qwen/Qwen3-1.7B",
+  "loaded_revision": "a972f4304f86a0a705d35b378d7a7675d58063a7",
+  "repo_commit": "394ce89bb87812b2641c5d1aee1075a336931585",
+  "gpu": "Tesla T4",
+  "python": "3.13.16",
+  "packages": {
+    "unsloth": "2026.11.12",
+    "unsloth_zoo": "2026.11.12",
+    "torch": "2.14.1+cu130",
+    "transformers": "4.57.6",
+    "trl": "0.22.2",
+    "peft": "0.21.2",
+    "datasets": "4.3.0"
+  },
+  "settings": {
+    "max_seq": 1024,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "epochs": 3,
+    "lr": 0.0002,
+    "batch": 4,
+    "grad_accum": 2,
+    "seed": 42,
+    "responses_only_loss": true,
+    "quantized_base": "4-bit bitsandbytes (QLoRA)",
+    "enable_thinking": false,
+    "greedy_decoding": true
+  },
+  "training_seconds": 919.5,
+  "train_metrics": {
+    "train_runtime": 917.7731,
+    "train_samples_per_second": 2.354,
+    "train_steps_per_second": 0.294,
+    "total_flos": 1.20543945403392e+16,
+    "train_loss": 0.03536922275606129,
+    "epoch": 3.0
+  },
+  "peak_gpu_allocated_gb": 4.81,
+  "split_sizes": {
+    "train": 720,
+    "valid": 60,
+    "eval": 100,
+    "eval_ood": 80,
+    "eval_handwritten": 28
+  },
+  "data_sha256": {
+    "train": "8bbfbb9aa7d02b7f47857b3b1c4d026094d2754077d0ea60dd0e1df6519d0a00",
+    "valid": "65a5aa1f38d2479bdcee7fc9c6faab982daf4cd2c76344cbcf862c84a77dff11",
+    "eval": "9a25b022e659bb00f13149a480287874bb60777ae2de55de10b0040c635ff4fe",
+    "eval_ood": "69d0b9fc3c7fb3e7691aa11467d55a7fd3d6379ad41c19bf79ccc15abde92a77",
+    "eval_handwritten": "f802b8afc7ced4640f76acb0d39349b54240eb36fd2b24fcd22c2d2ad34f606b"
+  },
+  "base_metrics": {
+    "eval": {
+      "n": 100,
+      "valid_json": 100.0,
+      "critical_exact": 0.0,
+      "all_fields_exact": 0.0,
+      "field_accuracy": {
+        "customer_name": 94.0,
+        "phone": 70.0,
+        "city": 43.0,
+        "area": 60.0,
+        "address": 18.0,
+        "landmark": 67.0,
+        "items": 38.0,
+        "cod_amount": 42.0,
+        "payment": 46.0,
+        "missing": 0.0
+      },
+      "mean_field_accuracy": 47.8
+    },
+    "eval_ood": {
+      "n": 80,
+      "valid_json": 100.0,
+      "critical_exact": 0.0,
+      "all_fields_exact": 0.0,
+      "field_accuracy": {
+        "customer_name": 85.0,
+        "phone": 73.8,
+        "city": 42.5,
+        "area": 57.5,
+        "address": 17.5,
+        "landmark": 55.0,
+        "items": 27.5,
+        "cod_amount": 37.5,
+        "payment": 23.8,
+        "missing": 0.0
+      },
+      "mean_field_accuracy": 42.0
+    },
+    "eval_handwritten": {
+      "n": 28,
+      "valid_json": 100.0,
+      "critical_exact": 0.0,
+      "all_fields_exact": 0.0,
+      "field_accuracy": {
+        "customer_name": 89.3,
+        "phone": 92.9,
+        "city": 82.1,
+        "area": 67.9,
+        "address": 60.7,
+        "landmark": 96.4,
+        "items": 42.9,
+        "cod_amount": 39.3,
+        "payment": 57.1,
+        "missing": 0.0
+      },
+      "mean_field_accuracy": 62.9
+    }
+  },
+  "finetuned_metrics": {
+    "eval": {
+      "n": 100,
+      "valid_json": 100.0,
+      "critical_exact": 85.0,
+      "all_fields_exact": 84.0,
+      "field_accuracy": {
+        "customer_name": 100.0,
+        "phone": 96.0,
+        "city": 92.0,
+        "area": 99.0,
+        "address": 100.0,
+        "landmark": 100.0,
+        "items": 99.0,
+        "cod_amount": 99.0,
+        "payment": 100.0,
+        "missing": 92.0
+      },
+      "mean_field_accuracy": 97.7
+    },
+    "eval_ood": {
+      "n": 80,
+      "valid_json": 100.0,
+      "critical_exact": 35.0,
+      "all_fields_exact": 30.0,
+      "field_accuracy": {
+        "customer_name": 91.2,
+        "phone": 87.5,
+        "city": 62.5,
+        "area": 82.5,
+        "address": 91.2,
+        "landmark": 93.8,
+        "items": 80.0,
+        "cod_amount": 88.8,
+        "payment": 88.8,
+        "missing": 78.8
+      },
+      "mean_field_accuracy": 84.5
+    },
+    "eval_handwritten": {
+      "n": 28,
+      "valid_json": 100.0,
+      "critical_exact": 57.1,
+      "all_fields_exact": 53.6,
+      "field_accuracy": {
+        "customer_name": 96.4,
+        "phone": 96.4,
+        "city": 92.9,
+        "area": 78.6,
+        "address": 82.1,
+        "landmark": 100.0,
+        "items": 92.9,
+        "cod_amount": 85.7,
+        "payment": 96.4,
+        "missing": 96.4
+      },
+      "mean_field_accuracy": 91.8
+    }
+  },
+  "export_seconds": 454.6,
+  "gguf_bytes": {
+    "q4_k_m": 1107409408,
+    "q8_0": 1834426880
+  }
+}

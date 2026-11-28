@@ -36,7 +36,32 @@ The demo app turns the `missing` list into a Roman Urdu reply that asks the cust
 ## Results
 
 <!-- RESULTS:START -->
-Results are added from the evaluation evidence after the training run.
+Same system prompt, same held-out orders, greedy decoding. The base is the 4-bit Qwen3-1.7B with the adapter disabled, and the fine-tuned model is the same base with the adapter (before GGUF export).
+
+| Test set | Booking-ready (all courier fields exact) | Mean field accuracy | Valid JSON |
+| --- | --- | --- | --- |
+| In-distribution (100) | 0.0% → **85.0%** | 47.8% → **97.7%** | 100.0% → 100.0% |
+| Unseen cities and phrasing (80) | 0.0% → **35.0%** | 42.0% → **84.5%** | 100.0% → 100.0% |
+| Hand-written messages (28) | 0.0% → **57.1%** | 62.9% → **91.8%** | 100.0% → 100.0% |
+
+<details><summary>Per-field accuracy, base → fine-tuned</summary>
+
+| Field | In-distribution (100) | Unseen cities and phrasing (80) | Hand-written messages (28) |
+| --- | --- | --- | --- |
+| `customer_name` | 94.0% → 100.0% | 85.0% → 91.2% | 89.3% → 96.4% |
+| `phone` | 70.0% → 96.0% | 73.8% → 87.5% | 92.9% → 96.4% |
+| `city` | 43.0% → 92.0% | 42.5% → 62.5% | 82.1% → 92.9% |
+| `area` | 60.0% → 99.0% | 57.5% → 82.5% | 67.9% → 78.6% |
+| `address` | 18.0% → 100.0% | 17.5% → 91.2% | 60.7% → 82.1% |
+| `landmark` | 67.0% → 100.0% | 55.0% → 93.8% | 96.4% → 100.0% |
+| `items` | 38.0% → 99.0% | 27.5% → 80.0% | 42.9% → 92.9% |
+| `cod_amount` | 42.0% → 99.0% | 37.5% → 88.8% | 39.3% → 85.7% |
+| `payment` | 46.0% → 100.0% | 23.8% → 88.8% | 57.1% → 96.4% |
+| `missing` | 0.0% → 92.0% | 0.0% → 78.8% | 0.0% → 96.4% |
+
+</details>
+
+Training: 720 examples, 15.3 minutes on a free Colab Tesla T4, peak 4.81 GB GPU memory. [All outputs and settings](https://huggingface.co/someone786/daakiya-qwen3-1.7b-lora/tree/main/evidence).
 <!-- RESULTS:END -->
 
 **Booking-ready** means every field a courier needs is exactly right: receiver, phone, city, address, items, COD amount, payment type and the missing-fields list. One wrong digit or one wrong rupee counts as a failure.
