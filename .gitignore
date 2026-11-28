@@ -5,3 +5,7 @@ __pycache__/
 results/local/*.tmp
 .venv*/
 submission_kit.md
+video/raw/
+video/out/
+video/work/
+video/cards/

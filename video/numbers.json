@@ -1,0 +1,10 @@
+{
+  "version": "v1",
+  "sizes": {"eval": 100, "eval_ood": 80, "eval_handwritten": 28},
+  "booking_ready": {"eval": [0.0, 85.0], "eval_ood": [0.0, 35.0], "eval_handwritten": [0.0, 57.1]},
+  "results_footnote": "Fine-tuned with QLoRA on 720 synthetic orders, about 15 minutes on a free Colab T4.",
+  "problem_message": "bhai mera parcel 2 joggers L size aur ek hoodie ghar no 412 street 19 sector b bahria town rawalpindi near shell pump 03007894561 ali hassan total 5600 cod",
+  "cpu": {"quant": "Q4_K_M", "file_gb": 1.11, "ram_gb": 2.14, "sec_per_order": 26.4, "booking_ready": 46.4,
+          "llama_cpp": "b12818", "cpu_name": "Intel Xeon @ 2.20GHz", "threads": 2},
+  "model_link": "huggingface.co/someone786/daakiya-qwen3-1.7b-GGUF"
+}
