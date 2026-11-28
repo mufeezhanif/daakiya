@@ -1,0 +1,17 @@
+{"raw": "video/raw/demo.mp4", "out": "video/out/daakiya_demo.mp4", "keep_audio": false,
+ "segments": [
+  {"card": "01_title", "seconds": 3.5},
+  {"card": "02_problem", "seconds": 6},
+  {"from": 0, "to": 1, "speed": 0.33, "caption": "The seller app runs Daakiya v2 (Q4_K_M) on CPU only: 2 vCPU, no GPU, no cloud AI API."},
+  {"from": 2, "to": 3, "speed": 0.25, "caption": "This customer already paid by bank transfer. Compare: stock Qwen3-1.7B vs Daakiya, same prompt."},
+  {"from": 6, "to": 9, "speed": 1, "caption": "Both models read the order on the CPU (about a minute, sped up)."},
+  {"from": 9, "to": 10, "speed": 0.25, "caption": "Base: garbled items (1 x 2 desi ghee, 1 x 1 kg) and it asks for COD on an order that is already paid."},
+  {"from": 12, "to": 13, "speed": 0.15, "caption": "Daakiya: ready to book. 2 x desi ghee 1kg, COD Rs 0 (paid in advance), and a Roman Urdu reply."},
+  {"from": 14, "to": 15, "speed": 0.25, "caption": "Next: an order from Rahim Yar Khan, a city that never appeared in training."},
+  {"from": 18, "to": 21, "speed": 1, "caption": "Daakiya alone: about 25 seconds on 2 CPU cores (sped up)."},
+  {"from": 21, "to": 23, "speed": 0.25, "caption": "City Rahim Yar Khan. COD Rs 1,100 from \"ek hazar ek sau\". No name given, so it asks for one."},
+  {"from": 24, "to": 26, "speed": 0.4, "caption": "Added to bookings: one CSV for the courier's bulk upload."},
+  {"card": "03_results", "seconds": 7},
+  {"card": "04_cpu", "seconds": 6},
+  {"card": "05_outro", "seconds": 5}
+ ]}

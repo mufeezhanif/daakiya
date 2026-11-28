@@ -4,7 +4,7 @@
 
 Built for the [Qwen Local Hackathon 2026](https://luma.com/zymwkh7c) by Qwen Pakistan.
 
-[CPU-only live demo (free Colab)](https://colab.research.google.com/github/mufeezhanif/daakiya/blob/main/demo/daakiya_cpu_demo.ipynb) · [GGUF model (v2)](https://huggingface.co/someone786/daakiya-qwen3-1.7b-v2-GGUF) · [LoRA adapter and evidence (v2)](https://huggingface.co/someone786/daakiya-qwen3-1.7b-v2-lora) · [v1 evidence](https://huggingface.co/someone786/daakiya-qwen3-1.7b-lora/tree/main/evidence) · [Training notebook](https://colab.research.google.com/github/mufeezhanif/daakiya/blob/main/train/daakiya_colab.ipynb)
+[Demo video (68 s)](https://x.com/mufeezhanif/status/2126708790586433822) · [CPU-only live demo (free Colab)](https://colab.research.google.com/github/mufeezhanif/daakiya/blob/main/demo/daakiya_cpu_demo.ipynb) · [GGUF model (v2)](https://huggingface.co/someone786/daakiya-qwen3-1.7b-v2-GGUF) · [LoRA adapter and evidence (v2)](https://huggingface.co/someone786/daakiya-qwen3-1.7b-v2-lora) · [v1 evidence](https://huggingface.co/someone786/daakiya-qwen3-1.7b-lora/tree/main/evidence) · [Training notebook](https://colab.research.google.com/github/mufeezhanif/daakiya/blob/main/train/daakiya_colab.ipynb)
 
 ## The problem
 
