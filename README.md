@@ -4,7 +4,7 @@
 
 Built for the [Qwen Local Hackathon 2026](https://luma.com/zymwkh7c) by Qwen Pakistan.
 
-[Live demo (free CPU Space)](https://huggingface.co/spaces/someone786/daakiya) · [GGUF model](https://huggingface.co/someone786/daakiya-qwen3-1.7b-GGUF) · [LoRA adapter and evidence](https://huggingface.co/someone786/daakiya-qwen3-1.7b-lora) · [Training notebook](https://colab.research.google.com/github/mufeezhanif/daakiya/blob/main/train/daakiya_colab.ipynb)
+[CPU-only live demo (free Colab)](https://colab.research.google.com/github/mufeezhanif/daakiya/blob/main/demo/daakiya_cpu_demo.ipynb) · [GGUF model](https://huggingface.co/someone786/daakiya-qwen3-1.7b-GGUF) · [LoRA adapter and evidence](https://huggingface.co/someone786/daakiya-qwen3-1.7b-lora) · [Training notebook](https://colab.research.google.com/github/mufeezhanif/daakiya/blob/main/train/daakiya_colab.ipynb)
 
 ## The problem
 
@@ -16,14 +16,28 @@ The seller has to know that *pindi* is Rawalpindi, that *+923114455667* must bec
 
 ## What Daakiya returns
 
+This is a real held-out example from the hand-written test set. Both models got the same prompt and greedy decoding.
+
+> bhai DHA phase 2 mein bhejna hai, house 40 lane 3, number 03458876543, naam Hamza. 2 perfume 100ml, total 5000
+
+**Base Qwen3-1.7B** guesses a city and asks for an address it already has:
+
 ```json
-{"customer_name": "Fatima", "phone": "03114455667", "city": "Rawalpindi", "area": "Chaklala Scheme 3",
- "address": "House 102, Street 7", "landmark": null, "items": [{"name": "school bag", "qty": 1}],
- "cod_amount": 2500, "payment": "cod", "missing": []}
+{"customer_name": "Hamza", "phone": "03458876543", "city": "Islamabad", "area": "DHA Phase 2", "address": "House 40, Lane 3",
+ "landmark": null, "items": [{"name": "perfume", "qty": 2}], "cod_amount": 5000, "payment": "cod", "missing": ["city", "address"]}
 ```
 
+**Daakiya** sees that DHA Phase 2 exists in Lahore, Karachi and Islamabad, so it doesn't guess. It flags only the city:
+
+```json
+{"customer_name": "Hamza", "phone": "03458876543", "city": null, "area": "DHA Phase 2", "address": "House 40, Lane 3",
+ "landmark": null, "items": [{"name": "perfume 100ml", "qty": 2}], "cod_amount": 5000, "payment": "cod", "missing": ["city"]}
+```
+
+The demo app then drafts the reply: *"Assalam o alaikum Hamza! … DHA Phase 2 kis city mein hai?"*
+
 It also handles these cases:
-- Phone formats such as `+92 300 …`, `0092-…` and `0300 123 4567`. Invalid or landline numbers are rejected.
+- Phone formats such as `+92 300 …`, `92300…` and `0300 123 4567`. Invalid or landline numbers are rejected.
 - Corrections sent later in the chat ("sorry number ghalat tha, sahi …").
 - Amounts like 4.5k, 4,500/-, *saadhe teen hazar*, *char hazar do sau*.
 - Delivery charges, which are added to the total, and partial advances, which are subtracted.
@@ -103,7 +117,7 @@ Training: 720 examples, 15.3 minutes on a free Colab Tesla T4, peak 4.81 GB GPU 
 
 ## Run it
 
-**Live, nothing to install:** open the [Space](https://huggingface.co/spaces/someone786/daakiya). It runs on Hugging Face's free 2-vCPU CPU tier. Use **Compare** to see the stock base model on the same order.
+**Nothing to install:** open the [CPU demo notebook](https://colab.research.google.com/github/mufeezhanif/daakiya/blob/main/demo/daakiya_cpu_demo.ipynb) on a free Colab **CPU** runtime (2 vCPU, no GPU) and use Run all. It benchmarks the GGUF files with llama.cpp, then opens the seller app. In the app, **Compare** shows the stock base model on the same order.
 
 **On any laptop with Ollama:**
 
@@ -123,8 +137,9 @@ ollama run daakiya "naam Hamza, house 40 lane 3 DHA phase 2, 03458876543, 2 perf
 **With llama.cpp:**
 
 ```bash
-llama-server -m daakiya-qwen3-1.7b-Q4_K_M.gguf -c 2048 -ngl 0     # CPU only
-DAAKIYA_BACKEND=llamacpp python app/server.py                       # web app on http://127.0.0.1:8765
+llama-server -m daakiya-qwen3-1.7b-Q4_K_M.gguf --port 8081 -c 2048 -ngl 0   # fine-tuned, CPU only
+llama-server -m Qwen3-1.7B-Q4_K_M.gguf --port 8082 -c 2048 -ngl 0           # optional: stock base for Compare
+python app/server.py                                                         # web app on http://127.0.0.1:8765
 ```
 
 **Reproduce training:** open the notebook in Colab with a T4, add a Hugging Face write token as the secret `HF_TOKEN`, then use Run all.
@@ -133,7 +148,16 @@ DAAKIYA_BACKEND=llamacpp python app/server.py                       # web app on
 
 - The training data is synthetic. The hand-written set tests realism, but it is 28 messages written by one team, not a field study. Real seller chats would be the next evaluation.
 - Names are kept as written. Items are kept as written and not mapped to a seller's catalogue.
-- City inference covers the areas in the generator. An area the model has never seen may get a wrong city or a `null`.
+- City inference covers the areas in the generator. Cities never seen in training are the weakest point: city accuracy is 62.5% on the unseen-city test, against 92% in-distribution.
+- These are real errors from the 12 hand-written messages that are not fully right:
+  - Spoken money: *dhai hazar* became 2000 instead of 2500. *saadhe chaar hazar*, spelled "chaar" where the training data says "char", became 4400. *chay hazar* became 3000.
+  - Advance payment: "1000 advance … total 4200 tha" was marked as fully prepaid.
+  - Phone: `0092-321-…` was not normalized. That format appears only in the unseen-phrasing pool, never in training.
+  - Receiver: "Main Kashif bol raha hoon, parcel meri ammi Shamim Akhtar ke naam pe" picked the sender as the receiver.
+  - City: a sector written first in the message ("F-10/3 house 12…") was returned as the city.
+  - Rural address: Chak and Tehsil were mapped to the district instead of the town.
+  - Block placement: three misses only put the block in `area` instead of `address`. For a courier that is harmless, but the strict score counts it.
+- These failures shaped the next data round: more spoken-money forms and spellings, advance phrasings, and recipients who differ from the sender.
 - Urdu script beyond greetings is not covered.
 - Prices are copied, not looked up. If the customer never states an amount, Daakiya asks instead of guessing.
 
