@@ -16,27 +16,27 @@ The seller has to know that *pindi* is Rawalpindi, that *+923114455667* must bec
 
 ## What Daakiya returns
 
-This is a real held-out example from the hand-written test set. Both models got the same prompt and greedy decoding.
+This is a real held-out example from the hand-written test set. Both models got the same prompt and greedy decoding (outputs from the evaluation, before GGUF export).
 
-> bhai DHA phase 2 mein bhejna hai, house 40 lane 3, number 03458876543, naam Hamza. 2 perfume 100ml, total 5000
+> Meezan mein 5,400 transfer kar diye. Parcel: 2 desi ghee 1kg. Deliver to: House 9, Street 15, Gulgasht Colony, Multan. Receiver: Tariq Mahmood, 03017766554
 
-**Base Qwen3-1.7B** guesses a city and asks for an address it already has:
-
-```json
-{"customer_name": "Hamza", "phone": "03458876543", "city": "Islamabad", "area": "DHA Phase 2", "address": "House 40, Lane 3",
- "landmark": null, "items": [{"name": "perfume", "qty": 2}], "cod_amount": 5000, "payment": "cod", "missing": ["city", "address"]}
-```
-
-**Daakiya** sees that DHA Phase 2 exists in Lahore, Karachi and Islamabad, so it doesn't guess. It flags only the city:
+**Base Qwen3-1.7B** books one instead of two, drops "1kg", and wants a COD amount for an order that is already paid:
 
 ```json
-{"customer_name": "Hamza", "phone": "03458876543", "city": null, "area": "DHA Phase 2", "address": "House 40, Lane 3",
- "landmark": null, "items": [{"name": "perfume 100ml", "qty": 2}], "cod_amount": 5000, "payment": "cod", "missing": ["city"]}
+{"customer_name": "Tariq Mahmood", "phone": "03017766554", "city": "Multan", "area": "Gulgasht Colony", "address": "House 9, Street 15",
+ "landmark": null, "items": [{"name": "desi ghee", "qty": 1}], "cod_amount": null, "payment": "prepaid", "missing": ["cod_amount", "landmark"]}
 ```
 
-The demo app then drafts the reply: *"Assalam o alaikum Hamza! … DHA Phase 2 kis city mein hai?"*
+**Daakiya** reads *"Meezan mein 5,400 transfer kar diye"* as paid in advance, so the rider collects nothing:
 
-It also handles these cases:
+```json
+{"customer_name": "Tariq Mahmood", "phone": "03017766554", "city": "Multan", "area": "Gulgasht Colony", "address": "House 9, Street 15",
+ "landmark": null, "items": [{"name": "desi ghee 1kg", "qty": 2}], "cod_amount": 0, "payment": "prepaid", "missing": []}
+```
+
+The released Q4_K_M GGUF gives the same booking on a CPU. The demo app then drafts the reply: *"Assalam o alaikum Tariq Mahmood! Aap ka order confirm hai: 2 x desi ghee 1kg. Payment mil gayi hai. …"*
+
+The training data covers these cases. [Limitations](#limitations) lists the hand-written messages where v2 still gets them wrong.
 - Phone formats such as `+92 300 …`, `92300…` and `0300 123 4567`. Invalid or landline numbers are rejected.
 - Corrections sent later in the chat ("sorry number ghalat tha, sahi …").
 - Amounts like 4.5k, 4,500/-, *saadhe teen hazar*, *char hazar do sau*.
@@ -81,6 +81,16 @@ Same system prompt, same held-out orders, greedy decoding. Base is the 4-bit Qwe
 
 - v1: 720 training examples, 3 epochs, 15.3 minutes on a free Colab Tesla T4, peak 4.81 GB GPU memory. [Outputs and settings](https://huggingface.co/someone786/daakiya-qwen3-1.7b-lora/tree/main/evidence).
 - v2: 1500 training examples, 2 epochs, 21.1 minutes on a free Kaggle Tesla T4, peak 4.82 GB GPU memory. [Outputs and settings](https://huggingface.co/someone786/daakiya-qwen3-1.7b-v2-lora/tree/main/evidence).
+
+**CPU only, no GPU:** llama.cpp b12818 server, `-ngl 0`, 2 threads on Intel(R) Xeon(R) CPU @ 2.20GHz (free Google Colab CPU runtime, 13.6 GB RAM), 28 hand-written orders, model alone, greedy decoding:
+
+| GGUF | File | RAM used | Seconds per order (median) | Generation speed | Booking-ready | Mean field accuracy |
+| --- | --- | --- | --- | --- | --- | --- |
+| Daakiya v2 Q4_K_M | 1.11 GB | 2.14 GB | 26.6 s | 4.9 tok/s | 64.3% | 91.4% |
+| Daakiya v2 Q8_0 | 1.83 GB | 2.19 GB | 35.4 s | 3.6 tok/s | 64.3% | 91.4% |
+| Base Qwen3-1.7B Q4_K_M | 1.11 GB | 2.14 GB | 31.4 s | 4.9 tok/s | 0.0% | 63.9% |
+
+Exporting to Q4_K_M costs a net 2 of the 28 hand-written orders: 71.4% booking-ready for the adapter before export, 64.3% for the GGUF on CPU. [cpu_benchmark.json](results/v2/cpu_benchmark.json) has every number, made with [demo/daakiya_cpu_demo.ipynb](demo/daakiya_cpu_demo.ipynb).
 <!-- RESULTS:END -->
 
 **Booking-ready** means every field a courier needs is exactly right: receiver, phone, city, address, items, COD amount, payment type and the missing-fields list. One wrong digit or one wrong rupee counts as a failure.
@@ -89,7 +99,7 @@ Same system prompt, same held-out orders, greedy decoding. Base is the 4-bit Qwe
 
 v1 was wrong about the city in 30 of its 52 failed unseen-city orders. It had seen only nine cities, so it snapped new ones to a known city (Mardan became Multan) or read a multi-word city as a person ("Rahim Yar Khan" as the receiver). v2 retrains on [`data/train_v2.jsonl`](data/train_v2.jsonl), built by [`generate_v2.py`](data/generate_v2.py):
 - v1's 720 orders, unchanged.
-- 560 new orders from 85 other Pakistani cities and towns, multi-word names included (Dera Ghazi Khan, Toba Tek Singh, Mandi Bahauddin).
+- 560 new orders from 87 other Pakistani cities and towns, multi-word names included (Dera Ghazi Khan, Toba Tek Singh, Mandi Bahauddin).
 - 220 new orders from the v1 cities, with more delivery-charge and advance arithmetic.
 
 v2 was designed after reading v1's unseen-city errors. The seven test cities, their areas and the test-only phrasings are still excluded from training. Every validation and test file is byte-identical to v1 (SHA-256 in [`data/manifest_v2.json`](data/manifest_v2.json)).
@@ -113,7 +123,7 @@ Otherwise v1 stays, and v2 is reported here as a negative result.
 **Data** ([data/](data/)): every example is synthetic. No real customer data was used.
 - [`generate.py`](data/generate.py) builds orders from a random specification and computes the label from that same specification, so labels are exact by construction.
 - The generator varies:
-  - nine training cities with aliases (lhr, khi, isb, pindi…) in v1, plus 85 more cities and towns in v2
+  - nine training cities with aliases (lhr, khi, isb, pindi…) in v1, plus 87 more cities and towns in v2
   - real area names, including sector, phase and block conventions
   - nine areas that exist in several cities
   - ten phone formats
@@ -139,7 +149,7 @@ Otherwise v1 stays, and v2 is reported here as a negative result.
 - Area, address and landmark ignore punctuation and spacing.
 - Items compare as a multiset, and missing as a set.
 
-**Quantization:** after merging, v2 is exported to GGUF Q4_K_M (about 1.1 GB), Q5_K_M and Q8_0, and each is benchmarked on a CPU-only llama.cpp server.
+**Quantization:** after merging, v2 is exported to GGUF Q4_K_M (about 1.1 GB), Q5_K_M and Q8_0. Q4_K_M and Q8_0 are benchmarked on a CPU-only llama.cpp server (table under Results).
 
 ## Run it
 
@@ -157,7 +167,7 @@ The GGUF repo carries Ollama's `template`, `system` and `params` files ([models/
 git clone https://github.com/mufeezhanif/daakiya && cd daakiya
 # download daakiya-qwen3-1.7b-v2-Q4_K_M.gguf from the v2 GGUF repo into models/
 ollama create daakiya -f models/Modelfile
-ollama run daakiya "naam Hamza, house 40 lane 3 DHA phase 2, 03458876543, 2 perfume 100ml, total 5000"
+ollama run daakiya "Meezan mein 5,400 transfer kar diye. Parcel: 2 desi ghee 1kg. Deliver to: House 9, Street 15, Gulgasht Colony, Multan. Receiver: Tariq Mahmood, 03017766554"
 ```
 
 **With llama.cpp:**
@@ -183,6 +193,7 @@ python app/server.py                                                         # w
   - Rural address: "Chak No. 44/12-L, Tehsil Chichawatni, District Sahiwal" got Sahiwal (the district) as the city.
   - Small parsing misses: a block added to a flat address, "house C-45" split into two parts, and a size ("M") dropped from an item name.
 - Next data round: spoken money spellings, advance phrasings, senders ordering for someone else, and landlines.
+- The Q4_K_M GGUF is two hand-written orders lower than the adapter (71.4% to 64.3% booking-ready). One of its misses is *"bhai DHA phase 2 mein bhejna hai …"*: the adapter leaves the city empty and asks, but Q4_K_M on CPU guesses Islamabad.
 - Urdu script beyond greetings is not covered.
 - Prices are copied, not looked up. If the customer never states an amount, Daakiya asks instead of guessing.
 

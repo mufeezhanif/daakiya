@@ -105,14 +105,27 @@ def results_block(winner, runs, metrics, app, cpu, decision):
                      f"{r['peak_gpu_allocated_gb']} GB GPU memory. [Outputs and settings]"
                      f"(https://huggingface.co/{REPOS[v]}/tree/main/evidence).")
     if cpu:
+        v = cpu.get("model_version", winner)
+        label = {f"finetuned-{q}": f"Daakiya {v} {q}" for q in ["Q4_K_M", "Q5_K_M", "Q8_0"]}
+        label["base-Q4_K_M"] = "Base Qwen3-1.7B Q4_K_M"
         lines += ["", f"**CPU only, no GPU:** llama.cpp {cpu.get('llama_cpp', '')} server, `-ngl 0`, {cpu['threads']} "
-                  f"threads on {cpu['cpu']} ({cpu.get('platform', '')}), 28 hand-written orders, model alone:", "",
+                  f"threads on {cpu['cpu']} ({cpu.get('platform', '')}, {cpu.get('ram_gb', '?')} GB RAM), "
+                  "28 hand-written orders, model alone, greedy decoding:", "",
                   "| GGUF | File | RAM used | Seconds per order (median) | Generation speed | Booking-ready | Mean field accuracy |",
                   "| --- | --- | --- | --- | --- | --- | --- |"]
         for name, res in cpu["results"].items():
             r = res["eval_handwritten"]
-            lines.append(f"| {name} | {r['file_gb']} GB | {r['server_rss_gb']} GB | {r['median_seconds_per_order']} s | "
-                         f"{r['mean_generation_tokens_per_s']} tok/s | {r['critical_exact']}% | {r['mean_field_accuracy']}% |")
+            lines.append(f"| {label.get(name, name)} | {r['file_gb']} GB | {r['server_rss_gb']} GB | "
+                         f"{r['median_seconds_per_order']} s | {r['mean_generation_tokens_per_s']} tok/s | "
+                         f"{r['critical_exact']}% | {r['mean_field_accuracy']}% |")
+        q4 = cpu["results"].get("finetuned-Q4_K_M", {}).get("eval_handwritten")
+        if q4:
+            before = metrics[winner]["eval_handwritten"]["critical_exact"]
+            lost = round(before * 28 / 100) - round(q4["critical_exact"] * 28 / 100)
+            lines += ["", f"Exporting to Q4_K_M costs a net {lost} of the 28 hand-written orders: {before}% booking-ready for the "
+                      f"adapter before export, {q4['critical_exact']}% for the GGUF on CPU. "
+                      f"[cpu_benchmark.json](results/{v}/cpu_benchmark.json) has every number, made with "
+                      "[demo/daakiya_cpu_demo.ipynb](demo/daakiya_cpu_demo.ipynb)."]
     return "\n".join(lines)
 
 

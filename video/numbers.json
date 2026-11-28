@@ -19,14 +19,14 @@
       71.4
     ]
   },
-  "results_footnote": "QLoRA on 1,500 synthetic orders from 94 cities, 21 minutes on a free Kaggle T4.",
+  "results_footnote": "QLoRA on 1,500 synthetic orders from 96 cities, 21 minutes on a free Kaggle T4.",
   "problem_message": "bhai mera parcel 2 joggers L size aur ek hoodie ghar no 412 street 19 sector b bahria town rawalpindi near shell pump 03007894561 ali hassan total 5600 cod",
   "cpu": {
     "quant": "Q4_K_M",
     "file_gb": 1.11,
     "ram_gb": 2.14,
-    "sec_per_order": 26.4,
-    "booking_ready": 46.4,
+    "sec_per_order": 26.6,
+    "booking_ready": 64.3,
     "llama_cpp": "b12818",
     "cpu_name": "Intel Xeon @ 2.20GHz",
     "threads": 2

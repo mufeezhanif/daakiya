@@ -176,5 +176,11 @@
       },
       "mean_field_accuracy": 94.3
     }
+  },
+  "export_seconds": 270.4,
+  "gguf_bytes": {
+    "q4_k_m": 1107409408,
+    "q5_k_m": 1257880064,
+    "q8_0": 1834426880
   }
 }
