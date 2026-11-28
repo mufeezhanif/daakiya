@@ -180,6 +180,9 @@ ITEMS_OOD = [
     ("sindhi topi", 600, 1200), ("copper water bottle", 1600, 2600),
 ]
 
+# weights for how the money is written: total, items + delivery, advance paid, prepaid, not given
+MONEY_WEIGHTS = [0.62, 0.1, 0.05, 0.15, 0.08]
+
 DIGIT_WORDS = {1: "ek", 2: "do", 3: "teen", 4: "char", 5: "paanch", 6: "chay", 7: "saat", 8: "aath", 9: "nau"}
 QTY_WORDS = {1: ["ek", "aik"], 2: ["do"], 3: ["teen"], 4: ["char", "chaar"], 5: ["paanch"]}
 LANDMARK_PLACES = ["Jamia Masjid", "Bilal Masjid", "Imtiaz Store", "Al-Fatah", "HBL Bank", "Allied Bank", "Meezan Bank",
@@ -446,7 +449,7 @@ def make_example(rng, ood=False):
             q = rng.choices([1, 2, 3, 4], [0.6, 0.25, 0.1, 0.05])[0]
             items.append({"name": name, "qty": q})
             total += q * rng.randrange(lo, hi + 1, 50)
-    mode = rng.choices(["total", "delivery", "advance", "prepaid", "none"], [0.62, 0.1, 0.05, 0.15, 0.08])[0]
+    mode = rng.choices(["total", "delivery", "advance", "prepaid", "none"], MONEY_WEIGHTS)[0]
     if not items and mode in ("delivery", "advance"):
         mode = "total"
     if not items:
