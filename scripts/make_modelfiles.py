@@ -6,6 +6,7 @@
   ollama create daakiya-base -f models/Modelfile.base  (stock qwen3:1.7b with the same prompt, for comparison)
 """
 
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,3 +42,19 @@ def write(name, source):
 write("Modelfile", "./daakiya-qwen3-1.7b-Q4_K_M.gguf")
 write("Modelfile.q8", "./daakiya-qwen3-1.7b-Q8_0.gguf")
 write("Modelfile.base", "qwen3:1.7b")
+
+
+# Files Ollama reads from a Hugging Face GGUF repo, so `ollama run hf.co/<repo>:Q4_K_M` uses the same
+# non-thinking template, system prompt and greedy decoding as the evaluation (huggingface.co/docs/hub/ollama).
+OLLAMA_HF = ROOT / "models" / "ollama"
+OLLAMA_HF.mkdir(exist_ok=True)
+hf_files = {
+    "system": SYSTEM + "\n",
+    "template": TEMPLATE[len('TEMPLATE """'):-len('"""')],
+    "params": json.dumps({"temperature": 0, "top_k": 1, "num_ctx": 2048, "num_predict": 400,
+                          "stop": ["<|im_end|>", "<|endoftext|>"]}, indent=2) + "\n",
+}
+for name, text in hf_files.items():
+    with (OLLAMA_HF / name).open("w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    print("wrote", OLLAMA_HF / name)

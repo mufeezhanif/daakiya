@@ -1,0 +1,10 @@
+{
+  "temperature": 0,
+  "top_k": 1,
+  "num_ctx": 2048,
+  "num_predict": 400,
+  "stop": [
+    "<|im_end|>",
+    "<|endoftext|>"
+  ]
+}
