@@ -213,7 +213,9 @@ function slip(r, showActions) {
     const cell = v === null ? (miss.has(k) ? `<span class="miss">missing — ask</span>` : `<span class="null">—</span>`) : v;
     return `<tr><td>${label}</td><td>${cell}</td></tr>`;
   }).join("");
-  el.innerHTML = `<div class="slip-head"><b>${esc(r.label)}</b>${meta}</div>${tag}
+  const fixed = (r.fixed_by_code || []).length
+    ? `<div class="hint">Code rule applied after the model: ${r.fixed_by_code.map(esc).join(", ")} rewritten to 03XXXXXXXXX.</div>` : "";
+  el.innerHTML = `<div class="slip-head"><b>${esc(r.label)}</b>${meta}</div>${tag}${fixed}
     <table class="slip" style="margin-top:8px">${rows}</table>
     ${showActions ? `<div class="reply"><h2 style="margin:0 0 6px">Reply to customer</h2><div class="reply-msg">${esc(replyText(p))}</div>
       <div class="row-actions"><button class="ghost" data-act="copy">Copy reply</button>

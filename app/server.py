@@ -20,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "eval"))
 import score  # noqa: E402
+import postprocess  # noqa: E402
 
 SYSTEM_PROMPT = (ROOT / "system_prompt.txt").read_text(encoding="utf-8").strip()
 BACKEND = os.environ.get("DAAKIYA_BACKEND", "llamacpp")
@@ -27,7 +28,8 @@ HOST, PORT = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", "87
 LLAMA = {"daakiya": os.environ.get("TUNED_URL", "http://127.0.0.1:8081"),
          "qwen3:1.7b": os.environ.get("BASE_URL", "http://127.0.0.1:8082")}
 OLLAMA = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
-MODELS = {"daakiya": "Daakiya (fine-tuned Qwen3-1.7B, Q4_K_M)", "qwen3:1.7b": "Base Qwen3-1.7B (Q4_K_M)"}
+MODELS = {"daakiya": os.environ.get("TUNED_LABEL", "Daakiya (fine-tuned Qwen3-1.7B, Q4_K_M)"),
+          "qwen3:1.7b": "Base Qwen3-1.7B (Q4_K_M)"}
 HARDWARE = os.environ.get("HARDWARE_NOTE", "CPU only, no GPU")
 STOP = ["<|im_end|>", "<|endoftext|>"]
 
@@ -58,7 +60,8 @@ def generate(model, message):
                                               "num_ctx": 2048, "num_predict": 400, "stop": STOP}})
         text, tokens = res.get("response", ""), res.get("eval_count", 0)
         tps = tokens / max(res.get("eval_duration", 1) / 1e9, 1e-9)
-    return {"model": model, "label": MODELS[model], "raw": text, "parsed": score.parse(text),
+    parsed, fixed = postprocess.apply(score.parse(text))   # same code rule for both models
+    return {"model": model, "label": MODELS[model], "raw": text, "parsed": parsed, "fixed_by_code": fixed,
             "seconds": round(time.time() - t0, 2), "output_tokens": tokens, "tokens_per_s": round(tps, 1)}
 
 
