@@ -49,6 +49,15 @@ def booking_ready(rows, field, with_rule=False):
     return score.aggregate([score.score_one(o, r["reference"]) for o, r in zip(out, rows)])
 
 
+def overlap_rows(rows):
+    """Hand-written messages that mention a town v2 added to training (Larkana; Sahiwal as a district)."""
+    sys.path.insert(0, str(ROOT / "data"))
+    import generate_v2
+    names = [c.lower() for c in generate_v2.NEW_CITIES]
+    return [i for i, r in enumerate(rows)
+            if any(re.search(r"(?<![a-z])" + re.escape(n) + r"(?![a-z])", r["message"].lower()) for n in names)]
+
+
 def decide(m1, m2, n):
     count = lambda pct, s: round(pct * n[s] / 100)
     gain_ood = m2["eval_ood"]["critical_exact"] - m1["eval_ood"]["critical_exact"]
@@ -57,7 +66,7 @@ def decide(m1, m2, n):
     return {"ship_v2": ship, "unseen_city_gain_points": round(gain_ood, 1), "orders_lost": lost}
 
 
-def results_block(winner, runs, metrics, app, cpu):
+def results_block(winner, runs, metrics, app, cpu, decision):
     b = metrics["base"]
     lines = ["Same system prompt, same held-out orders, greedy decoding. Base is the 4-bit Qwen3-1.7B with the adapter "
              "disabled. v1 and v2 are the same base with each adapter, before GGUF export. "
@@ -83,6 +92,10 @@ def results_block(winner, runs, metrics, app, cpu):
                  f"`03XXXXXXXXX` ([eval/postprocess.py](eval/postprocess.py)), the same way for both models. "
                  f"With it, {winner} booking-ready is {a['eval']}% in-distribution, {a['eval_ood']}% on unseen cities and "
                  f"{a['eval_handwritten']}% hand-written. Every number in the table above is the model alone.")
+    h = decision["handwritten_without_v2_town_overlap"]
+    lines += ["", f"{h['rows_excluded']} hand-written messages name a town that v2 added to training (Larkana, and "
+              f"Sahiwal as the district of a Chichawatni address). Without them, hand-written booking-ready is "
+              f"{h['v1']}% for v1 and {h['v2']}% for v2."]
     lines.append("")
     for v in ["v1", "v2"]:
         r = runs[v]
@@ -120,6 +133,11 @@ def main():
     app = {v: {s: booking_ready(rows[v][s], "finetuned_output", True)["critical_exact"] for s in SETS} for v in ["v1", "v2"]}
     d = decide(metrics["v1"], metrics["v2"], n)
     winner = "v2" if d["ship_v2"] else "v1"
+    skip = set(overlap_rows(rows["v1"]["eval_handwritten"]))
+    clean = {v: booking_ready([r for i, r in enumerate(rows[v]["eval_handwritten"]) if i not in skip],
+                              "finetuned_output")["critical_exact"] for v in ["v1", "v2"]}
+    d["handwritten_without_v2_town_overlap"] = {"rows_excluded": len(skip), **clean}
+    print(f"hand-written without the {len(skip)} messages naming a v2 training town: v1 {clean['v1']}%, v2 {clean['v2']}%")
     for s, label in SETS.items():
         print(f"{label:34} base {metrics['base'][s]['critical_exact']:5}%  v1 {metrics['v1'][s]['critical_exact']:5}%  "
               f"v2 {metrics['v2'][s]['critical_exact']:5}%   (app rule: v1 {app['v1'][s]}%, v2 {app['v2'][s]}%)")
@@ -131,7 +149,7 @@ def main():
                                                                        "app_rule": app}, indent=2) + "\n")
     if a.write:
         cpu = json.loads(a.cpu.read_text(encoding="utf-8")) if a.cpu else None
-        block = results_block(winner, runs, metrics, app, cpu)
+        block = results_block(winner, runs, metrics, app, cpu, d)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         readme = re.sub(r"<!-- RESULTS:START -->.*<!-- RESULTS:END -->",
                         lambda _: f"<!-- RESULTS:START -->\n{block}\n<!-- RESULTS:END -->", readme, flags=re.S)
