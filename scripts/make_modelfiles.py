@@ -39,8 +39,8 @@ def write(name, source):
     print("wrote", path)
 
 
-write("Modelfile", "./daakiya-qwen3-1.7b-Q4_K_M.gguf")
-write("Modelfile.q8", "./daakiya-qwen3-1.7b-Q8_0.gguf")
+write("Modelfile", "./daakiya-qwen3-1.7b-v2-Q4_K_M.gguf")
+write("Modelfile.q8", "./daakiya-qwen3-1.7b-v2-Q8_0.gguf")
 write("Modelfile.base", "qwen3:1.7b")
 
 

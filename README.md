@@ -4,7 +4,7 @@
 
 Built for the [Qwen Local Hackathon 2026](https://luma.com/zymwkh7c) by Qwen Pakistan.
 
-[CPU-only live demo (free Colab)](https://colab.research.google.com/github/mufeezhanif/daakiya/blob/main/demo/daakiya_cpu_demo.ipynb) · [GGUF model](https://huggingface.co/someone786/daakiya-qwen3-1.7b-GGUF) · [LoRA adapter and evidence](https://huggingface.co/someone786/daakiya-qwen3-1.7b-lora) · [Training notebook](https://colab.research.google.com/github/mufeezhanif/daakiya/blob/main/train/daakiya_colab.ipynb)
+[CPU-only live demo (free Colab)](https://colab.research.google.com/github/mufeezhanif/daakiya/blob/main/demo/daakiya_cpu_demo.ipynb) · [GGUF model (v2)](https://huggingface.co/someone786/daakiya-qwen3-1.7b-v2-GGUF) · [LoRA adapter and evidence (v2)](https://huggingface.co/someone786/daakiya-qwen3-1.7b-v2-lora) · [v1 evidence](https://huggingface.co/someone786/daakiya-qwen3-1.7b-lora/tree/main/evidence) · [Training notebook](https://colab.research.google.com/github/mufeezhanif/daakiya/blob/main/train/daakiya_colab.ipynb)
 
 ## The problem
 
@@ -50,32 +50,37 @@ The demo app turns the `missing` list into a Roman Urdu reply that asks the cust
 ## Results
 
 <!-- RESULTS:START -->
-Same system prompt, same held-out orders, greedy decoding. The base is the 4-bit Qwen3-1.7B with the adapter disabled, and the fine-tuned model is the same base with the adapter (before GGUF export).
+Same system prompt, same held-out orders, greedy decoding. Base is the 4-bit Qwen3-1.7B with the adapter disabled. v1 and v2 are the same base with each adapter, before GGUF export. **v2 is the released model** (rule above).
 
-| Test set | Booking-ready (all courier fields exact) | Mean field accuracy | Valid JSON |
+| Test set | Booking-ready: base → v1 → v2 | Mean field accuracy: base → v1 → v2 | Valid JSON (v2) |
 | --- | --- | --- | --- |
-| In-distribution (100) | 0.0% → **85.0%** | 47.8% → **97.7%** | 100.0% → 100.0% |
-| Unseen cities and phrasing (80) | 0.0% → **35.0%** | 42.0% → **84.5%** | 100.0% → 100.0% |
-| Hand-written messages (28) | 0.0% → **57.1%** | 62.9% → **91.8%** | 100.0% → 100.0% |
+| In-distribution (100) | 0.0% → 85.0% → **91.0%** | 47.8% → 97.7% → **98.8%** | 100.0% |
+| Unseen cities and phrasing (80) | 0.0% → 35.0% → **51.2%** | 42.0% → 84.5% → **88.8%** | 100.0% |
+| Hand-written messages (28) | 0.0% → 57.1% → **71.4%** | 62.9% → 91.8% → **94.3%** | 100.0% |
 
-<details><summary>Per-field accuracy, base → fine-tuned</summary>
+<details><summary>Per-field accuracy, base → v2</summary>
 
 | Field | In-distribution (100) | Unseen cities and phrasing (80) | Hand-written messages (28) |
 | --- | --- | --- | --- |
-| `customer_name` | 94.0% → 100.0% | 85.0% → 91.2% | 89.3% → 96.4% |
-| `phone` | 70.0% → 96.0% | 73.8% → 87.5% | 92.9% → 96.4% |
-| `city` | 43.0% → 92.0% | 42.5% → 62.5% | 82.1% → 92.9% |
-| `area` | 60.0% → 99.0% | 57.5% → 82.5% | 67.9% → 78.6% |
-| `address` | 18.0% → 100.0% | 17.5% → 91.2% | 60.7% → 82.1% |
-| `landmark` | 67.0% → 100.0% | 55.0% → 93.8% | 96.4% → 100.0% |
-| `items` | 38.0% → 99.0% | 27.5% → 80.0% | 42.9% → 92.9% |
-| `cod_amount` | 42.0% → 99.0% | 37.5% → 88.8% | 39.3% → 85.7% |
-| `payment` | 46.0% → 100.0% | 23.8% → 88.8% | 57.1% → 96.4% |
-| `missing` | 0.0% → 92.0% | 0.0% → 78.8% | 0.0% → 96.4% |
+| `customer_name` | 94.0% → 100.0% | 85.0% → 93.8% | 89.3% → 96.4% |
+| `phone` | 70.0% → 99.0% | 73.8% → 100.0% | 92.9% → 96.4% |
+| `city` | 43.0% → 93.0% | 42.5% → 68.8% | 82.1% → 96.4% |
+| `area` | 60.0% → 100.0% | 57.5% → 82.5% | 67.9% → 89.3% |
+| `address` | 18.0% → 100.0% | 17.5% → 95.0% | 60.7% → 85.7% |
+| `landmark` | 67.0% → 100.0% | 55.0% → 95.0% | 96.4% → 100.0% |
+| `items` | 38.0% → 100.0% | 27.5% → 80.0% | 42.9% → 96.4% |
+| `cod_amount` | 42.0% → 99.0% | 37.5% → 92.5% | 39.3% → 92.9% |
+| `payment` | 46.0% → 100.0% | 23.8% → 93.8% | 57.1% → 96.4% |
+| `missing` | 0.0% → 97.0% | 0.0% → 86.2% | 0.0% → 92.9% |
 
 </details>
 
-Training: 720 examples, 15.3 minutes on a free Colab Tesla T4, peak 4.81 GB GPU memory. [All outputs and settings](https://huggingface.co/someone786/daakiya-qwen3-1.7b-lora/tree/main/evidence).
+**The app adds one code rule** after the model: `+92`/`0092` phone numbers are rewritten to `03XXXXXXXXX` ([eval/postprocess.py](eval/postprocess.py)), the same way for both models. With it, v2 booking-ready is 91.0% in-distribution, 51.2% on unseen cities and 71.4% hand-written. Every number in the table above is the model alone.
+
+2 hand-written messages name a town that v2 added to training (Larkana, and Sahiwal as the district of a Chichawatni address). Without them, hand-written booking-ready is 57.7% for v1 and 73.1% for v2.
+
+- v1: 720 training examples, 3 epochs, 15.3 minutes on a free Colab Tesla T4, peak 4.81 GB GPU memory. [Outputs and settings](https://huggingface.co/someone786/daakiya-qwen3-1.7b-lora/tree/main/evidence).
+- v2: 1500 training examples, 2 epochs, 21.1 minutes on a free Kaggle Tesla T4, peak 4.82 GB GPU memory. [Outputs and settings](https://huggingface.co/someone786/daakiya-qwen3-1.7b-v2-lora/tree/main/evidence).
 <!-- RESULTS:END -->
 
 **Booking-ready** means every field a courier needs is exactly right: receiver, phone, city, address, items, COD amount, payment type and the missing-fields list. One wrong digit or one wrong rupee counts as a failure.
@@ -95,6 +100,12 @@ v2 was designed after reading v1's unseen-city errors. The seven test cities, th
 
 Otherwise v1 stays, and v2 is reported here as a negative result.
 
+**Outcome: v2 passed and is the released model.**
+- Unseen-city booking-ready went from 35.0% to 51.2% (+16.2 points). City accuracy there rose from 62.5% to 68.8%.
+- Hand-written went from 57.1% to 71.4%, four more orders.
+- In-distribution went from 85.0% to 91.0%.
+- v2 trained on a free Kaggle T4 (21 minutes), after Colab's free T4 kept dropping sessions. The notebook runs on both.
+
 ## How it was built
 
 **Task and schema.** One system prompt ([system_prompt.txt](system_prompt.txt)) defines ten fields and the rules. Both the base and fine-tuned models get exactly this prompt in every comparison, so the base model gets a fair chance.
@@ -102,7 +113,7 @@ Otherwise v1 stays, and v2 is reported here as a negative result.
 **Data** ([data/](data/)): every example is synthetic. No real customer data was used.
 - [`generate.py`](data/generate.py) builds orders from a random specification and computes the label from that same specification, so labels are exact by construction.
 - The generator varies:
-  - nine training cities with aliases (lhr, khi, isb, pindi…)
+  - nine training cities with aliases (lhr, khi, isb, pindi…) in v1, plus 85 more cities and towns in v2
   - real area names, including sector, phase and block conventions
   - nine areas that exist in several cities
   - ten phone formats
@@ -111,13 +122,13 @@ Otherwise v1 stays, and v2 is reported here as a negative result.
   - corrections, recipients who aren't the sender, prepaid, advance and delivery-charge cases
   - missing and invalid fields
 - Splits:
-  - 720 train, 60 validation and 100 in-distribution test orders.
+  - 720 train (v1) or 1,500 train (v2), 60 validation and 100 in-distribution test orders.
   - 80 out-of-distribution test orders. These use seven cities never seen in training, unseen phrasings and an unseen run-on style.
   - 28 hand-written messages ([`handwritten.py`](data/handwritten.py)), each written and labelled by hand. They include cases the generator never produces: a rural Chak address, a landline number, an Urdu-script greeting, an all-caps message and a mother receiving her son's order.
 
 **Training** ([train/daakiya_colab.ipynb](train/daakiya_colab.ipynb)) ran on a free Colab T4 with Unsloth:
 - QLoRA on a 4-bit Qwen3-1.7B, r=16, alpha=32, all attention and MLP projections.
-- 3 epochs, learning rate 2e-4, effective batch 8.
+- v1: 3 epochs on 720 orders. v2: 2 epochs on 1,500 orders. Learning rate 2e-4, effective batch 8.
 - Loss on the answer only, with thinking disabled in the chat template.
 - The notebook records base answers first with the adapter disabled, then trains and re-asks the same held-out prompts with greedy decoding.
 
@@ -128,7 +139,7 @@ Otherwise v1 stays, and v2 is reported here as a negative result.
 - Area, address and landmark ignore punctuation and spacing.
 - Items compare as a multiset, and missing as a set.
 
-**Quantization:** after merging, the model is exported to GGUF Q4_K_M (about 1.1 GB) and Q8_0, and both are benchmarked on a CPU-only llama.cpp server.
+**Quantization:** after merging, v2 is exported to GGUF Q4_K_M (about 1.1 GB), Q5_K_M and Q8_0, and each is benchmarked on a CPU-only llama.cpp server.
 
 ## Run it
 
@@ -137,14 +148,14 @@ Otherwise v1 stays, and v2 is reported here as a negative result.
 **On any laptop with Ollama:**
 
 ```bash
-ollama run hf.co/someone786/daakiya-qwen3-1.7b-GGUF:Q4_K_M
+ollama run hf.co/someone786/daakiya-qwen3-1.7b-v2-GGUF:Q4_K_M
 ```
 
-For results identical to the evaluation, use the Modelfile, which pins the non-thinking template and the system prompt:
+The GGUF repo carries Ollama's `template`, `system` and `params` files ([models/ollama/](models/ollama/)), so this one command uses the evaluation's non-thinking template, system prompt and greedy decoding. Or use the Modelfile:
 
 ```bash
 git clone https://github.com/mufeezhanif/daakiya && cd daakiya
-# download daakiya-qwen3-1.7b-Q4_K_M.gguf from the GGUF repo into models/
+# download daakiya-qwen3-1.7b-v2-Q4_K_M.gguf from the v2 GGUF repo into models/
 ollama create daakiya -f models/Modelfile
 ollama run daakiya "naam Hamza, house 40 lane 3 DHA phase 2, 03458876543, 2 perfume 100ml, total 5000"
 ```
@@ -152,27 +163,26 @@ ollama run daakiya "naam Hamza, house 40 lane 3 DHA phase 2, 03458876543, 2 perf
 **With llama.cpp:**
 
 ```bash
-llama-server -m daakiya-qwen3-1.7b-Q4_K_M.gguf --port 8081 -c 2048 -ngl 0   # fine-tuned, CPU only
+llama-server -m daakiya-qwen3-1.7b-v2-Q4_K_M.gguf --port 8081 -c 2048 -ngl 0   # fine-tuned, CPU only
 llama-server -m Qwen3-1.7B-Q4_K_M.gguf --port 8082 -c 2048 -ngl 0           # optional: stock base for Compare
 python app/server.py                                                         # web app on http://127.0.0.1:8765
 ```
 
-**Reproduce training:** open the notebook in Colab with a T4, add a Hugging Face write token as the secret `HF_TOKEN`, then use Run all.
+**Reproduce training:** open the notebook in Colab with a T4 and use Run all. It asks for a Hugging Face write token only at the upload step, or reads the Colab secret `HF_TOKEN`. `DATA_VERSION = 'v1'` reproduces v1.
 
 ## Limitations
 
 - The training data is synthetic. The hand-written set tests realism, but it is 28 messages written by one team, not a field study. Real seller chats would be the next evaluation.
 - Names are kept as written. Items are kept as written and not mapped to a seller's catalogue.
-- City inference covers the areas in the generator. Cities never seen in training are the weakest point: city accuracy is 62.5% on the unseen-city test, against 92% in-distribution.
-- These are real errors from the 12 hand-written messages that are not fully right:
-  - Spoken money: *dhai hazar* became 2000 instead of 2500. *saadhe chaar hazar*, spelled "chaar" where the training data says "char", became 4400. *chay hazar* became 3000.
-  - Advance payment: "1000 advance … total 4200 tha" was marked as fully prepaid.
-  - Phone: `0092-321-…` was not normalized. That format appears only in the unseen-phrasing pool, never in training.
-  - Receiver: "Main Kashif bol raha hoon, parcel meri ammi Shamim Akhtar ke naam pe" picked the sender as the receiver.
-  - City: a sector written first in the message ("F-10/3 house 12…") was returned as the city.
-  - Rural address: Chak and Tehsil were mapped to the district instead of the town.
-  - Block placement: three misses only put the block in `area` instead of `address`. For a courier that is harmless, but the strict score counts it.
-- These failures shaped the next data round: more spoken-money forms and spellings, advance phrasings, and recipients who differ from the sender.
+- City inference covers the areas in the generator. Cities never seen in training are still the weakest point: v2's city accuracy is 68.8% on the unseen-city test (v1: 62.5%), against 93% in-distribution.
+- These are v2's real errors on the 8 hand-written messages that are not fully right:
+  - Spoken money: *dhai hazar* became 2000 instead of 2500, and *chay hazar* became 3000 instead of 6000.
+  - Advance payment: "1000 advance … total 4200 tha, baqi rider ko" was marked as fully prepaid.
+  - Receiver: "Main Kashif bol raha hoon, parcel meri ammi Shamim Akhtar ke naam pe" picked the sender.
+  - Landline: `042-35761234` was accepted as a phone. Only mobiles should pass.
+  - Rural address: "Chak No. 44/12-L, Tehsil Chichawatni, District Sahiwal" got Sahiwal (the district) as the city.
+  - Small parsing misses: a block added to a flat address, "house C-45" split into two parts, and a size ("M") dropped from an item name.
+- Next data round: spoken money spellings, advance phrasings, senders ordering for someone else, and landlines.
 - Urdu script beyond greetings is not covered.
 - Prices are copied, not looked up. If the customer never states an amount, Daakiya asks instead of guessing.
 

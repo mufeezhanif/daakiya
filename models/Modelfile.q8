@@ -1,4 +1,4 @@
-FROM ./daakiya-qwen3-1.7b-Q8_0.gguf
+FROM ./daakiya-qwen3-1.7b-v2-Q8_0.gguf
 TEMPLATE """<|im_start|>system
 {{ .System }}<|im_end|>
 <|im_start|>user

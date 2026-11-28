@@ -1,0 +1,205 @@
+{
+  "ship_v2": true,
+  "unseen_city_gain_points": 16.2,
+  "orders_lost": {
+    "eval": -6,
+    "eval_handwritten": -4
+  },
+  "handwritten_without_v2_town_overlap": {
+    "rows_excluded": 2,
+    "v1": 57.7,
+    "v2": 73.1
+  },
+  "released": "v2",
+  "metrics": {
+    "base": {
+      "eval": {
+        "n": 100,
+        "valid_json": 100.0,
+        "critical_exact": 0.0,
+        "all_fields_exact": 0.0,
+        "field_accuracy": {
+          "customer_name": 94.0,
+          "phone": 70.0,
+          "city": 43.0,
+          "area": 60.0,
+          "address": 18.0,
+          "landmark": 67.0,
+          "items": 38.0,
+          "cod_amount": 42.0,
+          "payment": 46.0,
+          "missing": 0.0
+        },
+        "mean_field_accuracy": 47.8
+      },
+      "eval_ood": {
+        "n": 80,
+        "valid_json": 100.0,
+        "critical_exact": 0.0,
+        "all_fields_exact": 0.0,
+        "field_accuracy": {
+          "customer_name": 85.0,
+          "phone": 73.8,
+          "city": 42.5,
+          "area": 57.5,
+          "address": 17.5,
+          "landmark": 55.0,
+          "items": 27.5,
+          "cod_amount": 37.5,
+          "payment": 23.8,
+          "missing": 0.0
+        },
+        "mean_field_accuracy": 42.0
+      },
+      "eval_handwritten": {
+        "n": 28,
+        "valid_json": 100.0,
+        "critical_exact": 0.0,
+        "all_fields_exact": 0.0,
+        "field_accuracy": {
+          "customer_name": 89.3,
+          "phone": 92.9,
+          "city": 82.1,
+          "area": 67.9,
+          "address": 60.7,
+          "landmark": 96.4,
+          "items": 42.9,
+          "cod_amount": 39.3,
+          "payment": 57.1,
+          "missing": 0.0
+        },
+        "mean_field_accuracy": 62.9
+      }
+    },
+    "v1": {
+      "eval": {
+        "n": 100,
+        "valid_json": 100.0,
+        "critical_exact": 85.0,
+        "all_fields_exact": 84.0,
+        "field_accuracy": {
+          "customer_name": 100.0,
+          "phone": 96.0,
+          "city": 92.0,
+          "area": 99.0,
+          "address": 100.0,
+          "landmark": 100.0,
+          "items": 99.0,
+          "cod_amount": 99.0,
+          "payment": 100.0,
+          "missing": 92.0
+        },
+        "mean_field_accuracy": 97.7
+      },
+      "eval_ood": {
+        "n": 80,
+        "valid_json": 100.0,
+        "critical_exact": 35.0,
+        "all_fields_exact": 30.0,
+        "field_accuracy": {
+          "customer_name": 91.2,
+          "phone": 87.5,
+          "city": 62.5,
+          "area": 82.5,
+          "address": 91.2,
+          "landmark": 93.8,
+          "items": 80.0,
+          "cod_amount": 88.8,
+          "payment": 88.8,
+          "missing": 78.8
+        },
+        "mean_field_accuracy": 84.5
+      },
+      "eval_handwritten": {
+        "n": 28,
+        "valid_json": 100.0,
+        "critical_exact": 57.1,
+        "all_fields_exact": 53.6,
+        "field_accuracy": {
+          "customer_name": 96.4,
+          "phone": 96.4,
+          "city": 92.9,
+          "area": 78.6,
+          "address": 82.1,
+          "landmark": 100.0,
+          "items": 92.9,
+          "cod_amount": 85.7,
+          "payment": 96.4,
+          "missing": 96.4
+        },
+        "mean_field_accuracy": 91.8
+      }
+    },
+    "v2": {
+      "eval": {
+        "n": 100,
+        "valid_json": 100.0,
+        "critical_exact": 91.0,
+        "all_fields_exact": 91.0,
+        "field_accuracy": {
+          "customer_name": 100.0,
+          "phone": 99.0,
+          "city": 93.0,
+          "area": 100.0,
+          "address": 100.0,
+          "landmark": 100.0,
+          "items": 100.0,
+          "cod_amount": 99.0,
+          "payment": 100.0,
+          "missing": 97.0
+        },
+        "mean_field_accuracy": 98.8
+      },
+      "eval_ood": {
+        "n": 80,
+        "valid_json": 100.0,
+        "critical_exact": 51.2,
+        "all_fields_exact": 42.5,
+        "field_accuracy": {
+          "customer_name": 93.8,
+          "phone": 100.0,
+          "city": 68.8,
+          "area": 82.5,
+          "address": 95.0,
+          "landmark": 95.0,
+          "items": 80.0,
+          "cod_amount": 92.5,
+          "payment": 93.8,
+          "missing": 86.2
+        },
+        "mean_field_accuracy": 88.8
+      },
+      "eval_handwritten": {
+        "n": 28,
+        "valid_json": 100.0,
+        "critical_exact": 71.4,
+        "all_fields_exact": 71.4,
+        "field_accuracy": {
+          "customer_name": 96.4,
+          "phone": 96.4,
+          "city": 96.4,
+          "area": 89.3,
+          "address": 85.7,
+          "landmark": 100.0,
+          "items": 96.4,
+          "cod_amount": 92.9,
+          "payment": 96.4,
+          "missing": 92.9
+        },
+        "mean_field_accuracy": 94.3
+      }
+    }
+  },
+  "app_rule": {
+    "v1": {
+      "eval": 85.0,
+      "eval_ood": 40.0,
+      "eval_handwritten": 60.7
+    },
+    "v2": {
+      "eval": 91.0,
+      "eval_ood": 51.2,
+      "eval_handwritten": 71.4
+    }
+  }
+}

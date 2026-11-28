@@ -24,6 +24,7 @@ import score  # noqa: E402
 SETS = {"eval": "In-distribution (100)", "eval_ood": "Unseen cities and phrasing (80)",
         "eval_handwritten": "Hand-written messages (28)"}
 REPOS = {"v1": "someone786/daakiya-qwen3-1.7b-lora", "v2": "someone786/daakiya-qwen3-1.7b-v2-lora"}
+PLATFORM = {"v1": "Colab", "v2": "Kaggle"}
 DIRS = {"v1": ROOT / "results", "v2": ROOT / "results" / "v2"}
 
 
@@ -100,7 +101,7 @@ def results_block(winner, runs, metrics, app, cpu, decision):
     for v in ["v1", "v2"]:
         r = runs[v]
         lines.append(f"- {v}: {r['split_sizes']['train']} training examples, {r['settings']['epochs']} epochs, "
-                     f"{round(r['training_seconds'] / 60, 1)} minutes on a free Colab {r['gpu']}, peak "
+                     f"{round(r['training_seconds'] / 60, 1)} minutes on a free {PLATFORM[v]} {r['gpu']}, peak "
                      f"{r['peak_gpu_allocated_gb']} GB GPU memory. [Outputs and settings]"
                      f"(https://huggingface.co/{REPOS[v]}/tree/main/evidence).")
     if cpu:
